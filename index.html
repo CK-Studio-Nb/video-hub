@@ -96,6 +96,15 @@ main{max-width:1160px;margin:0 auto;padding:8px 26px 90px}
 .player-wrap{flex:1;display:flex;flex-direction:column;background:#050d1c;position:relative;min-height:0}
 .modal-box video{width:100%;flex:1;min-height:0;display:block;background:#050d1c}
 .modal-box iframe{width:100%;flex:1;min-height:0;border:0;display:block;background:#09090b}
+/* 音乐播放 */
+.audio-art{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 35%,#1e3a5f,#050d1c 70%);color:#e2e8f0}
+.audio-disc{width:130px;height:130px;border-radius:50%;background:repeating-radial-gradient(circle,#1e293b 0,#1e293b 3px,#0f172a 3px,#0f172a 6px);display:grid;place-items:center;box-shadow:0 12px 40px rgba(0,0,0,.5),inset 0 0 0 8px rgba(255,255,255,.03);animation:spinDisk 8s linear infinite paused}
+.audio-disc.playing{animation-play-state:running}
+.audio-disc-inner{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#ea580c,#f59e0b);display:grid;place-items:center;font-size:24px;color:#fff}
+.audio-name{font-size:15px;font-weight:700;max-width:80%;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.audio-sub{font-size:12px;color:#64748b}
+.modal-box audio{width:100%;flex-shrink:0;background:#0b1220;height:54px}
+@keyframes spinDisk{to{transform:rotate(360deg)}}
 /* 选集侧栏 */
 .ep-layout{flex:1;display:flex;min-height:0}
 .ep-stage{flex:1;min-width:0;display:flex;flex-direction:column;position:relative;background:#050d1c}
@@ -182,7 +191,7 @@ const $ = s => document.querySelector(s);
 let videos = [], currentCat = '全部', keyword = '';
 let hls = null;
 const GREENS = [['#3b82f6','#06b6d4'],['#6366f1','#3b82f6'],['#0ea5e9','#2563eb'],['#8b5cf6','#6366f1'],['#06b6d4','#0ea5e9'],['#4f46e5','#06b6d4']];
-function isEmbed(v){ return v.mode === 'embed' || (v.mode !== 'direct' && /^https?:\/\//i.test(v.url||'') && !/\.(mp4|webm|ogg|m3u8)(\?|$)/i.test(v.url||'')); }
+function isEmbed(v){ return v.mode === 'embed' || (v.mode !== 'direct' && v.type!=='mp3' && /^https?:\/\//i.test(v.url||'') && !/\.(mp4|webm|ogg|m3u8|mp3|wav|m4a|flac)(\?|$)/i.test(v.url||'')); }
 async function load(){
   try{ const r=await fetch('videos.json?t='+Date.now(),{cache:'no-store'}); videos=await r.json(); }
   catch(e){ console.error('加载视频数据失败',e); videos=[]; }
@@ -201,7 +210,7 @@ function renderGrid(){
     const i=videos.indexOf(v),g=GREENS[i%GREENS.length],embed=isEmbed(v);
     const cover=v.poster?`<img class="cover" src="${esc(v.poster)}" loading="lazy" onerror="this.style.display='none'">`:'';
     const ph=v.poster?'':'<div class="ph"><span class="ring r1"></span><span class="ring r2"></span><span class="glyph"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span></div>';
-    const chip=(v.episodes&&v.episodes.length)?`<span class="type-chip" style="background:#f5f3ff;color:#7c3aed"><span class="dot" style="background:#7c3aed"></span>${v.episodes.length} 集合集</span>`:(embed?'<span class="type-chip embed"><span class="dot"></span>网页播放</span>':`<span class="type-chip"><span class="dot"></span>${(v.type||'mp4').toUpperCase()}</span>`);
+    const chip=v.type==='mp3'?`<span class="type-chip" style="background:#fff7ed;color:#ea580c"><span class="dot" style="background:#f59e0b"></span>♫ 音乐</span>`:(v.episodes&&v.episodes.length)?`<span class="type-chip" style="background:#f5f3ff;color:#7c3aed"><span class="dot" style="background:#7c3aed"></span>${v.episodes.length} 集合集</span>`:(embed?'<span class="type-chip embed"><span class="dot"></span>网页播放</span>':`<span class="type-chip"><span class="dot"></span>${(v.type||'mp4').toUpperCase()}</span>`);
     return `<div class="card" data-i="${i}"><div class="thumb" style="background:linear-gradient(135deg,${g[0]},${g[1]})">${cover}${ph}<div class="shade"></div><span class="cat-tag">${esc(v.category||'默认')}</span>${(v.episodes&&v.episodes.length)?`<span class="mode-tag" style="background:#7c3aed">${v.episodes.length} 集</span>`:(embed?'<span class="mode-tag">聚合页</span>':'')}<span class="play-fab"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></span></div><div class="meta"><h3>${esc(v.title||'未命名视频')}</h3><div class="desc">${esc(v.desc||'暂无简介')}</div><div class="foot">${chip}<span class="go"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></div></div>`;
   }).join('');
   document.querySelectorAll('.card').forEach(el=>el.onclick=()=>openVideo(videos[+el.dataset.i]));
@@ -237,8 +246,22 @@ function renderMedia(stage, item, v){
   const old=stage.querySelector('#playerError');if(old)old.remove();
   showLoading(true);
   const mode=item.mode||v.mode||'auto';
-  const embed=mode==='embed'||(mode!=='direct'&&/^https?:\/\//i.test(url)&&!/\.(mp4|webm|ogg|m3u8)(\?|$)/i.test(url));
-  if(embed){
+  const isAudio=(item.type||v.type)==='mp3'||/\.(mp3|wav|m4a|flac)(\?|$)/i.test(url);
+  const embed=!isAudio&&(mode==='embed'||(mode!=='direct'&&/^https?:\/\//i.test(url)&&!/\.(mp4|webm|ogg|m3u8)(\?|$)/i.test(url)));
+  if(isAudio){
+    const art=document.createElement('div');
+    art.className='audio-art';
+    art.innerHTML='<div class="audio-disc"><div class="audio-disc-inner">♪</div></div><div class="audio-name">'+esc(item.label||v.title||'音乐')+'</div><div class="audio-sub">正在播放音乐</div>';
+    stage.appendChild(art);
+    const audio=document.createElement('audio');
+    audio.controls=true;audio.src=url;
+    audio.addEventListener('error',()=>showError('音乐加载失败，请检查文件是否存在。'));
+    audio.addEventListener('playing',()=>{showLoading(false);art.querySelector('.audio-disc').classList.add('playing');});
+    audio.addEventListener('pause',()=>art.querySelector('.audio-disc').classList.remove('playing'));
+    audio.addEventListener('canplay',()=>showLoading(false));
+    stage.appendChild(audio);
+    audio.play().catch(()=>{showLoading(false);});
+  }else if(embed){
     const iframe=document.createElement('iframe');
     iframe.src=url;iframe.allow='fullscreen; autoplay; encrypted-media; picture-in-picture; accelerometer; gyroscope';
     iframe.allowFullscreen=true;iframe.referrerPolicy='no-referrer';
@@ -270,7 +293,7 @@ function playEpisode(idx){
   if(idx<0||idx>=eps.length)return;
   currentEp=idx;
   const stage=$('#epStage');
-  if(stage){ stage.querySelectorAll('video,iframe,#playerError').forEach(el=>el.remove()); }
+  if(stage){ stage.querySelectorAll('video,iframe,audio,.audio-art,#playerError').forEach(el=>el.remove()); }
   renderMedia(stage||$('#playerWrap'), eps[idx], currentVideo);
   document.querySelectorAll('.ep-item').forEach((el,n)=>el.classList.toggle('active',n===idx));
   const lbl=eps[idx].label||('第 '+(idx+1)+' 集');
