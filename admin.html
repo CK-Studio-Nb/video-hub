@@ -231,7 +231,7 @@ $('#cancelEdit').onclick=resetForm;
 function resetForm(){editIndex=-1;['f_title','f_category','f_url','f_poster','f_desc'].forEach(id=>$('#'+id).value='');$('#f_type').value='auto';$('#f_mode').value='auto';$('#formTitle').textContent='添加视频';$('#cancelEdit').style.display='none';$('#editHint').textContent='';}
 $('#saveBtn').onclick=async()=>{
   const title=$('#f_title').value.trim(),url=$('#f_url').value.trim();
-  if(!title||!url){toast('标题和视频直链为必填项','err');return;}
+  if(!title||!url){toast('标题和地址（网页或视频链接）为必填项','err');return;}
   const item={title,url,category:$('#f_category').value.trim()||'默认',poster:$('#f_poster').value.trim(),desc:$('#f_desc').value.trim(),mode:$('#f_mode').value,type:$('#f_type').value==='auto'?(/m3u8(\?|$)/i.test(url)?'m3u8':'mp4'):$('#f_type').value};
   if(editIndex>=0)videos[editIndex]=item;else videos.push(item);
   await commit(editIndex>=0?'编辑视频':'添加视频');resetForm();
