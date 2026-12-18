@@ -1,0 +1,18 @@
+[
+  {
+    "title": "示例视频：Big Buck Bunny",
+    "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+    "category": "示例",
+    "poster": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/BigBuckBunny.jpg",
+    "desc": "这是一个可直接播放的公开测试视频，可在后台删除",
+    "type": "mp4"
+  },
+  {
+    "title": "示例视频：Elephants Dream (m3u8)",
+    "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+    "category": "示例",
+    "poster": "",
+    "desc": "HLS 流测试源，用于验证 m3u8 播放",
+    "type": "m3u8"
+  }
+]
