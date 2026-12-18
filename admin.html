@@ -6,53 +6,74 @@
 <title>管理后台 · 视频中心</title>
 <script src="config.js"></script>
 <style>
-  :root{--bg:#0e1116;--card:#181d26;--card2:#1f2531;--txt:#e8ecf3;--sub:#9aa6b8;--accent:#5b8cff;--danger:#ff5c6c;--ok:#3ddc97;--line:#2a3242}
+  :root{
+    --bg:#f4f8fd; --surface:#ffffff; --surface2:#f8fbff;
+    --text:#1e293b; --sub:#64748b; --accent:#3b82f6; --accent2:#0ea5e9;
+    --accent-soft:#e8f1ff; --border:#e6edf6; --danger:#ef4444; --ok:#10b981;
+    --shadow:0 6px 24px rgba(59,130,246,.08); --shadow-h:0 14px 36px rgba(59,130,246,.16);
+  }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
-  a{color:var(--accent)}
-  .wrap{max-width:960px;margin:0 auto;padding:24px 20px 80px}
-  #login{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
-  .login-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:34px;width:100%;max-width:400px}
-  .login-card h1{font-size:22px;margin-bottom:6px}
-  .login-card p{color:var(--sub);font-size:13px;margin-bottom:24px}
-  label{display:block;font-size:12px;color:var(--sub);margin:14px 0 6px}
-  input,select{width:100%;background:#11151c;border:1px solid var(--line);color:var(--txt);padding:11px 13px;border-radius:9px;font-size:14px;outline:none;font-family:inherit}
-  input:focus,select:focus{border-color:var(--accent)}
-  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--accent);color:#fff;border:none;border-radius:9px;padding:11px 20px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s}
-  .btn:hover{filter:brightness(1.1)} .btn:disabled{opacity:.5;cursor:not-allowed}
-  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)} .btn.ghost:hover{border-color:var(--accent)}
-  .btn.danger{background:var(--danger)} .btn.sm{padding:7px 13px;font-size:12px} .btn.block{width:100%;margin-top:22px}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+  .wrap{max-width:1000px;margin:0 auto;padding:28px 22px 80px}
+  /* 登录 */
+  .login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 20% 20%,#e0efff 0%,transparent 45%),radial-gradient(circle at 80% 80%,#d9f0ff 0%,transparent 45%),var(--bg)}
+  .login-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:38px;width:100%;max-width:400px;box-shadow:var(--shadow-h)}
+  .login-ico{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 18px;box-shadow:0 6px 18px rgba(59,130,246,.3)}
+  .login-card h1{font-size:21px;text-align:center;margin-bottom:6px}
+  .login-card p{color:var(--sub);font-size:13px;text-align:center;margin-bottom:26px}
+  label{display:block;font-size:12px;color:var(--sub);margin:14px 0 7px;font-weight:600}
+  input,select{width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:12px 14px;border-radius:10px;font-size:14px;outline:none;font-family:inherit;transition:.2s}
+  input:focus,select:focus{background:#fff;border-color:var(--accent);box-shadow:0 0 0 4px rgba(59,130,246,.1)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:10px;padding:11px 20px;font-size:14px;cursor:pointer;font-weight:600;transition:.18s;box-shadow:0 4px 12px rgba(59,130,246,.22)}
+  .btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(59,130,246,.32)}
+  .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+  .btn.ghost{background:#fff;color:var(--text);border:1px solid var(--border);box-shadow:none}
+  .btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.danger{background:#fff;color:#ef4444;border:1px solid #fecaca}
+  .btn.danger:hover{background:#fef2f2}
+  .btn.sm{padding:7px 13px;font-size:12px;border-radius:8px}
+  .btn.block{width:100%;margin-top:22px;padding:13px}
   .err{color:var(--danger);font-size:13px;margin-top:10px;min-height:18px}
   #app{display:none}
-  .topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
-  .topbar h1{font-size:22px} .topbar .spacer{flex:1}
-  .status{font-size:12px;color:var(--sub)} .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:5px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
-  .card h2{font-size:15px;margin-bottom:14px}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  /* 顶栏 */
+  .topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+  .topbar .brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:800}
+  .topbar .brand .ico{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 4px 12px rgba(59,130,246,.3)}
+  .topbar .spacer{flex:1}
+  .status{font-size:12px;color:var(--sub);display:inline-flex;align-items:center;gap:6px}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(16,185,129,.15)}
+  /* 卡片 */
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:0 4px 18px rgba(59,130,246,.05)}
+  .card h2{font-size:15px;margin-bottom:16px;display:flex;align-items:center;gap:8px;font-weight:700}
+  .card h2 .n{background:var(--accent-soft);color:var(--accent);font-size:12px;padding:2px 9px;border-radius:12px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   @media(max-width:640px){.grid2{grid-template-columns:1fr}}
+  label{display:block;font-size:12px;color:var(--sub);margin:0 0 6px;font-weight:600}
   .list{display:flex;flex-direction:column;gap:10px}
-  .item{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:13px;display:flex;gap:12px;align-items:center}
+  .item{background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:13px 14px;display:flex;gap:12px;align-items:center;transition:.18s}
+  .item:hover{border-color:#bfd8ff;box-shadow:0 3px 12px rgba(59,130,246,.08)}
   .item .info{flex:1;min-width:0}
   .item .info b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .item .info small{color:var(--sub);font-size:11px;word-break:break-all;display:block;margin-top:3px}
+  .item .info small{color:var(--sub);font-size:11px;word-break:break-all;display:block;margin-top:4px}
+  .item .info .chip{display:inline-block;background:var(--accent-soft);color:var(--accent);font-size:10px;padding:1px 7px;border-radius:6px;margin-right:6px;font-weight:600}
   .item .acts{display:flex;gap:6px;flex-shrink:0}
-  .hint{font-size:12px;color:var(--sub);line-height:1.7;background:#11151c;border-left:3px solid var(--accent);padding:10px 13px;border-radius:0 8px 8px 0;margin-top:12px}
-  code{background:#0a0d12;padding:2px 6px;border-radius:5px;font-size:12px;color:#8fd0ff}
-  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--card2);border:1px solid var(--line);padding:12px 22px;border-radius:10px;font-size:14px;opacity:0;transition:.3s;z-index:99;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+  .hint{font-size:12px;color:var(--sub);line-height:1.75;background:var(--accent-soft);border-left:3px solid var(--accent);padding:11px 14px;border-radius:0 9px 9px 0;margin-top:14px}
+  code{background:#eaf2ff;color:#2563eb;padding:2px 6px;border-radius:5px;font-size:12px}
+  .toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(100px);background:#fff;border:1px solid var(--border);padding:12px 22px;border-radius:11px;font-size:14px;opacity:0;transition:.3s;z-index:99;box-shadow:0 10px 34px rgba(15,23,42,.16)}
   .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
-  .toast.ok{border-color:var(--ok)} .toast.err{border-color:var(--danger)}
-  .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
+  .toast.ok{border-color:#a7f3d0;background:#f0fdf9} .toast.err{border-color:#fecaca;background:#fef5f5}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
   @keyframes sp{to{transform:rotate(360deg)}}
-  .edit-row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
-  .edit-row .f{flex:1;min-width:150px}
+  .edit-row{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:18px}
 </style>
 </head>
 <body>
-<div id="login">
+<div id="login" class="login-page">
   <div class="login-card">
-    <h1>🔐 管理后台</h1>
-    <p>视频中心 · 请输入管理员密码</p>
+    <div class="login-ico">🔐</div>
+    <h1 style="font-size:21px;text-align:center">管理后台</h1>
+    <p style="color:var(--sub);font-size:13px;margin:6px 0 22px;text-align:center">视频中心 · 请输入管理员密码</p>
     <label>管理员密码</label>
     <input type="password" id="pwd" placeholder="请输入密码" autocomplete="current-password">
     <div class="err" id="loginErr"></div>
@@ -62,7 +83,8 @@
 </div>
 <div id="app" class="wrap">
   <div class="topbar">
-    <h1>🎬 视频管理</h1><div class="spacer"></div>
+    <div class="brand"><span class="ico">▶</span><span>视频管理</span></div>
+    <div class="spacer"></div>
     <span class="status"><span class="dot"></span>GitHub 已连接</span>
     <a class="btn ghost sm" href="index.html" target="_blank">查看前台</a>
     <button class="btn ghost sm" id="logoutBtn">退出</button>
@@ -77,15 +99,15 @@
       <div><label>封面图 URL（可选）</label><input id="f_poster" placeholder="https://.../cover.jpg"></div>
       <div><label>简介（可选）</label><input id="f_desc" placeholder="一句话简介"></div>
     </div>
-    <div class="edit-row" style="margin-top:16px">
+    <div class="edit-row">
       <button class="btn" id="saveBtn">保存并发布</button>
       <button class="btn ghost" id="cancelEdit" style="display:none">取消编辑</button>
       <span class="status" id="editHint" style="margin-left:auto"></span>
     </div>
-    <div class="hint">💡 保存后会自动写入仓库的 <code>videos.json</code> 并发布，前台刷新即可看到。<br>视频直链需支持跨域访问；m3u8 会自动用 hls.js 播放。Token 仅保存在你自己的浏览器中，不会上传到网站。</div>
+    <div class="hint">💡 保存后自动写入仓库的 <code>videos.json</code> 并发布，前台刷新即可看到。视频直链需支持跨域访问；m3u8 会自动用 hls.js 播放。Token 仅保存在你自己的浏览器中，不会上传到网站。</div>
   </div>
   <div class="card">
-    <h2>📺 当前视频 <span class="status" id="count"></span></h2>
+    <h2>📺 当前视频 <span class="n" id="count">0</span></h2>
     <div class="list" id="list"></div>
     <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn ghost sm" id="refreshBtn">🔄 从仓库重新加载</button>
@@ -100,7 +122,7 @@
       <button class="btn sm" id="saveToken">保存 Token</button>
       <button class="btn ghost sm" id="testToken">测试连接</button>
     </div>
-    <div class="hint">Token 只用于调用 GitHub API 写入数据文件，保存在浏览器 localStorage，不会发送到任何第三方服务器。若更换设备，需要重新输入一次。</div>
+    <div class="hint">Token 只用于调用 GitHub API 写入数据文件，保存在浏览器 localStorage，不会发送到任何第三方服务器。更换设备后需要重新输入一次。</div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -147,10 +169,10 @@ async function loadFromRepo(){
   }catch(e){ toast('加载失败：'+e.message,'err'); }
 }
 function renderList(){
-  $('#count').textContent='('+videos.length+')';
+  $('#count').textContent=videos.length;
   if(!videos.length){ $('#list').innerHTML='<div class="status" style="padding:14px">列表为空，添加一个视频吧 ↑</div>'; return; }
   $('#list').innerHTML=videos.map((v,i)=>`
-    <div class="item"><div class="info"><b>${esc(v.title||'未命名')}</b><small>${esc(v.category||'默认')} · ${esc(v.url||'')}</small></div>
+    <div class="item"><div class="info"><b>${esc(v.title||'未命名')}</b><small><span class="chip">${esc(v.category||'默认')}</span>${esc(v.url||'')}</small></div>
     <div class="acts"><button class="btn ghost sm" onclick="editVideo(${i})">编辑</button><button class="btn danger sm" onclick="delVideo(${i})">删除</button></div></div>`).join('');
 }
 function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
