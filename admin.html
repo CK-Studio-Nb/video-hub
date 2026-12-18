@@ -162,6 +162,35 @@ select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%
   </div>
 
   <div class="card">
+    <div class="card-head"><span class="ci" style="background:#ecfeff;color:#0e7490"><svg class="ic" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span><h2>批量添加</h2><span class="count-pill" id="batchCount" style="background:#ecfeff;color:#0e7490">每行一个地址</span></div>
+    <label>粘贴多个地址（每行一个），自动生成影片卡片</label>
+    <textarea id="batchText" placeholder="https://pan.xxx.com/s/abc123&#10;https://pan.xxx.com/s/def456&#10;https://.../video1.mp4&#10;..." style="width:100%;min-height:110px;background:var(--surface-2);border:1px solid var(--line);border-radius:11px;color:var(--ink);padding:12px 14px;font-size:13px;font-family:inherit;outline:none;resize:vertical;line-height:1.7"></textarea>
+    <div class="grid2" style="margin-top:12px">
+      <div class="field"><label>统一分类（可选）</label><input id="batchCat" placeholder="例如：网盘合集"></div>
+      <div class="field"><label>标题前缀（可选）</label><input id="batchPrefix" placeholder="例如：电影合集 ·"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn" id="batchAddBtn"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>批量添加</button>
+      <span class="hint-text" id="batchHint"></span>
+    </div>
+    <div class="hint-box"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>每行一个网址，自动识别标题（取文件名或网址末尾）。网页地址用「网页内嵌」模式，<code>.mp4/.m3u8</code> 用直链模式。适合一个网盘里有很多视频的情况。</span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="ci" style="background:#f5f3ff;color:#7c3aed"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M8 6v12"/></svg></span><h2>剧集 / 选集</h2><span class="count-pill" id="epCount" style="background:#f5f3ff;color:#7c3aed">未选择条目</span></div>
+    <div class="hint-box" style="margin:0 0 14px"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span>先在下方视频列表点「选集」选中一个条目，再在这里添加多集。点开该影片后可切换上下集，适合连续剧、合集。</span></div>
+    <div class="grid2">
+      <div class="field"><label>集标题（可选）</label><input id="ep_label" placeholder="例如：第 1 集 / 上集"></div>
+      <div class="field"><label>集地址 *</label><input id="ep_url" placeholder="https://.../episode1.mp4 或 网页地址"></div>
+    </div>
+    <div class="form-actions">
+      <button class="btn" id="epAddBtn" style="background:linear-gradient(135deg,#7c3aed,#4f46e5);box-shadow:0 10px 26px rgba(124,58,237,.25)"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>添加这一集</button>
+      <span class="hint-text" id="epHint"></span>
+    </div>
+    <div class="list" id="epList" style="margin-top:14px"></div>
+  </div>
+
+  <div class="card">
     <div class="card-head"><span class="ci"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg></span><h2>当前视频</h2><span class="count-pill" id="count">0 部</span></div>
     <div class="list" id="list"></div>
     <div class="token-row">
@@ -216,23 +245,89 @@ function renderList(){
   if(!videos.length){$('#list').innerHTML='<div class="list-empty"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>列表为空，添加一部影片吧</div>';return;}
   $('#list').innerHTML=videos.map((v,i)=>{
     const thumb=v.poster?`<img src="${esc(v.poster)}" onerror="this.style.display='none'">`:'<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>';
-    return `<div class="item"><div class="thumb-sm">${thumb}</div><div class="info"><div class="t">${esc(v.title||'未命名')}</div><div class="s"><span class="chip">${esc(v.category||'默认')}</span>${(v.mode||'')==='embed'?'<span class="chip" style="background:#ecfeff;color:#0e7490">网页</span>':''}<span class="url">${esc(v.url||'')}</span></div></div>
-    <div class="acts"><button class="icon-btn" title="编辑" onclick="editVideo(${i})"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></button><button class="icon-btn del" title="删除" onclick="delVideo(${i})"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button></div></div>`;
+    return `<div class="item"><div class="thumb-sm">${thumb}</div><div class="info"><div class="t">${esc(v.title||'未命名')}</div><div class="s"><span class="chip">${esc(v.category||'默认')}</span>${(v.mode||'')==='embed'?'<span class="chip" style="background:#ecfeff;color:#0e7490">网页</span>':''}${(v.episodes&&v.episodes.length)?`<span class="chip" style="background:#f5f3ff;color:#7c3aed">${v.episodes.length} 集</span>`:''}<span class="url">${esc(v.url||'')}</span></div></div>
+    <div class="acts"><button class="icon-btn" title="选集" onclick="selectEpisodes(${i})" style="color:#7c3aed;border-color:#ddd6fe"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M8 6v12"/></svg></button><button class="icon-btn" title="编辑" onclick="editVideo(${i})"><svg class="ic" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></button><button class="icon-btn del" title="删除" onclick="delVideo(${i})"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button></div></div>`;
   }).join('');
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 window.editVideo=function(i){const v=videos[i];editIndex=i;
   $('#f_title').value=v.title||'';$('#f_category').value=v.category||'';$('#f_url').value=v.url||'';
-  $('#f_poster').value=v.poster||'';$('#f_desc').value=v.desc||'';$('#f_type').value=v.type||'auto';$('#f_mode').value=v.mode||'auto';
+  $('#f_poster').value=v.poster||'';$('#f_desc').value=v.desc||'';$('#f_type').value=v.type||'auto';$('#f_mode').value=v.mode||'auto';epIndex=i;$('#epCount').textContent=(v.episodes?v.episodes.length:0)+' 集';renderEpList();
   $('#formTitle').textContent='编辑视频';$('#cancelEdit').style.display='inline-flex';$('#editHint').textContent='正在编辑第 '+(i+1)+' 部';window.scrollTo({top:0,behavior:'smooth'});
 };
 window.delVideo=function(i){if(!confirm('确定删除「'+(videos[i].title||'未命名')+'」吗？'))return;videos.splice(i,1);commit('删除视频');};
+/* ===== 批量添加 ===== */
+function guessMode(url){ return /\.(mp4|webm|ogg|m3u8)(\?|$)/i.test(url) ? 'direct' : 'embed'; }
+function guessType(url){ return /\.m3u8(\?|$)/i.test(url) ? 'm3u8' : 'mp4'; }
+function guessTitle(url){
+  try{
+    const u=new URL(url);
+    const last=decodeURIComponent(u.pathname.split('/').filter(Boolean).pop()||'');
+    if(last && !/^\d+$/.test(last)) return last.replace(/\.(mp4|webm|ogg|m3u8)$/i,'').replace(/[_-]+/g,' ').trim();
+    const id=u.searchParams.get('id');
+    if(id) return '影片 #'+id;
+    return u.hostname;
+  }catch(e){ return url.split('/').pop().slice(0,40)||'未命名'; }
+}
+$('#batchAddBtn').onclick=async()=>{
+  const lines=$('#batchText').value.split('\n').map(x=>x.trim()).filter(x=>/^https?:\/\//i.test(x));
+  if(!lines.length){ toast('请粘贴至少一个 http(s) 地址','err'); return; }
+  const cat=$('#batchCat').value.trim()||'网盘合集';
+  const prefix=$('#batchPrefix').value.trim();
+  const items=lines.map((url,n)=>({
+    title:(prefix?prefix+' ':'')+guessTitle(url)+(lines.length>1?' '+(n+1):''),
+    url, category:cat, poster:'', desc:'', mode:guessMode(url), type:guessType(url)
+  }));
+  videos=videos.concat(items);
+  $('#batchHint').textContent='已加入 '+items.length+' 部，正在发布…';
+  await commit('批量添加 '+items.length+' 部');
+  $('#batchText').value=''; $('#batchHint').textContent='✅ 成功添加 '+items.length+' 部';
+};
+
+/* ===== 选集管理 ===== */
+let epIndex=-1;
+window.selectEpisodes=function(i){
+  epIndex=i; const v=videos[i];
+  $('#epTitle').textContent='剧集 / 选集 · '+(v.title||'未命名');
+  $('#epCount').textContent=(v.episodes? v.episodes.length:0)+' 集';
+  $('#epHint').textContent='正在为「'+(v.title||'未命名')+'」添加剧集';
+  renderEpList();
+  document.getElementById('epTitle').scrollIntoView({behavior:'smooth',block:'center'});
+};
+function renderEpList(){
+  if(epIndex<0){ $('#epList').innerHTML='<div class="list-empty">请先在上方列表点「选集」按钮选择一个条目</div>'; return; }
+  const eps=videos[epIndex].episodes||[];
+  if(!eps.length){ $('#epList').innerHTML='<div class="list-empty">还没有剧集，在上方添加第一集吧</div>'; return; }
+  $('#epList').innerHTML=eps.map((ep,i)=>`
+    <div class="item"><div class="thumb-sm" style="background:linear-gradient(135deg,#7c3aed,#4f46e5)"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></div>
+    <div class="info"><div class="t">${esc(ep.label||('第 '+(i+1)+' 集'))}</div><div class="s"><span class="url">${esc(ep.url||'')}</span></div></div>
+    <div class="acts"><button class="icon-btn del" title="移除" onclick="delEpisode(${i})"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg></button></div></div>`).join('');
+}
+$('#epAddBtn').onclick=async()=>{
+  if(epIndex<0){ toast('请先选择一个条目','err'); return; }
+  const url=$('#ep_url').value.trim();
+  if(!url){ toast('请输入集地址','err'); return; }
+  if(!videos[epIndex].episodes) videos[epIndex].episodes=[];
+  videos[epIndex].episodes.push({label:$('#ep_label').value.trim()||('第 '+(videos[epIndex].episodes.length+1)+' 集'),url,mode:guessMode(url),type:guessType(url)});
+  await commit('添加剧集到「'+videos[epIndex].title+'」');
+  $('#ep_label').value='';$('#ep_url').value='';
+  $('#epCount').textContent=videos[epIndex].episodes.length+' 集';
+  renderEpList();
+};
+window.delEpisode=async function(i){
+  if(epIndex<0) return;
+  videos[epIndex].episodes.splice(i,1);
+  await commit('移除剧集');
+  $('#epCount').textContent=videos[epIndex].episodes.length+' 集';
+  renderEpList();
+};
 $('#cancelEdit').onclick=resetForm;
 function resetForm(){editIndex=-1;['f_title','f_category','f_url','f_poster','f_desc'].forEach(id=>$('#'+id).value='');$('#f_type').value='auto';$('#f_mode').value='auto';$('#formTitle').textContent='添加视频';$('#cancelEdit').style.display='none';$('#editHint').textContent='';}
 $('#saveBtn').onclick=async()=>{
   const title=$('#f_title').value.trim(),url=$('#f_url').value.trim();
   if(!title||!url){toast('标题和地址（网页或视频链接）为必填项','err');return;}
-  const item={title,url,category:$('#f_category').value.trim()||'默认',poster:$('#f_poster').value.trim(),desc:$('#f_desc').value.trim(),mode:$('#f_mode').value,type:$('#f_type').value==='auto'?(/m3u8(\?|$)/i.test(url)?'m3u8':'mp4'):$('#f_type').value};
+  const old=(editIndex>=0)?videos[editIndex]:null;const item={title,url,category:$('#f_category').value.trim()||'默认',poster:$('#f_poster').value.trim(),desc:$('#f_desc').value.trim(),mode:$('#f_mode').value,type:$('#f_type').value==='auto'?(/m3u8(\?|$)/i.test(url)?'m3u8':'mp4'):$('#f_type').value};
+  if(old&&old.episodes&&old.episodes.length)item.episodes=old.episodes;
   if(editIndex>=0)videos[editIndex]=item;else videos.push(item);
   await commit(editIndex>=0?'编辑视频':'添加视频');resetForm();
 };
