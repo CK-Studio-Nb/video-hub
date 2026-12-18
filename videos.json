@@ -1,10 +1,29 @@
 [
   {
-    "title": "5454",
+    "title": "示例：输入网页地址自动找视频",
     "url": "https://b2i.bw995.sbs/watch/?platform=aiye_lib&id=64395",
-    "category": "5445",
+    "category": "网页示例",
     "poster": "",
-    "desc": "828428",
+    "desc": "只需给一个网页地址，自动加载里面的视频（点开看看）",
+    "mode": "embed",
+    "type": "auto"
+  },
+  {
+    "title": "示例：Big Buck Bunny",
+    "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+    "category": "直链示例",
+    "poster": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/BigBuckBunny.jpg",
+    "desc": "MP4 直链，点开直接播放",
+    "mode": "direct",
     "type": "mp4"
+  },
+  {
+    "title": "示例：Elephants Dream",
+    "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+    "category": "直链示例",
+    "poster": "",
+    "desc": "M3U8 流，自动用 hls.js 播放",
+    "mode": "direct",
+    "type": "m3u8"
   }
 ]
