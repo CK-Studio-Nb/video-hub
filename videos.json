@@ -14,13 +14,5 @@
     "poster": "",
     "desc": "HLS 流测试源，用于验证 m3u8 播放",
     "type": "m3u8"
-  },
-  {
-    "title": "✅链路验证视频",
-    "url": "https://example.com/verify.mp4",
-    "category": "验证",
-    "poster": "",
-    "desc": "temp",
-    "type": "mp4"
   }
 ]
