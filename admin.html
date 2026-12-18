@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理后台 · 视频中心</title>
+<script src="config.js"></script>
+<style>
+  :root{--bg:#0e1116;--card:#181d26;--card2:#1f2531;--txt:#e8ecf3;--sub:#9aa6b8;--accent:#5b8cff;--danger:#ff5c6c;--ok:#3ddc97;--line:#2a3242}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;min-height:100vh}
+  a{color:var(--accent)}
+  .wrap{max-width:960px;margin:0 auto;padding:24px 20px 80px}
+  #login{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
+  .login-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:34px;width:100%;max-width:400px}
+  .login-card h1{font-size:22px;margin-bottom:6px}
+  .login-card p{color:var(--sub);font-size:13px;margin-bottom:24px}
+  label{display:block;font-size:12px;color:var(--sub);margin:14px 0 6px}
+  input,select{width:100%;background:#11151c;border:1px solid var(--line);color:var(--txt);padding:11px 13px;border-radius:9px;font-size:14px;outline:none;font-family:inherit}
+  input:focus,select:focus{border-color:var(--accent)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--accent);color:#fff;border:none;border-radius:9px;padding:11px 20px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s}
+  .btn:hover{filter:brightness(1.1)} .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)} .btn.ghost:hover{border-color:var(--accent)}
+  .btn.danger{background:var(--danger)} .btn.sm{padding:7px 13px;font-size:12px} .btn.block{width:100%;margin-top:22px}
+  .err{color:var(--danger);font-size:13px;margin-top:10px;min-height:18px}
+  #app{display:none}
+  .topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+  .topbar h1{font-size:22px} .topbar .spacer{flex:1}
+  .status{font-size:12px;color:var(--sub)} .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:5px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+  .card h2{font-size:15px;margin-bottom:14px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:640px){.grid2{grid-template-columns:1fr}}
+  .list{display:flex;flex-direction:column;gap:10px}
+  .item{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:13px;display:flex;gap:12px;align-items:center}
+  .item .info{flex:1;min-width:0}
+  .item .info b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .item .info small{color:var(--sub);font-size:11px;word-break:break-all;display:block;margin-top:3px}
+  .item .acts{display:flex;gap:6px;flex-shrink:0}
+  .hint{font-size:12px;color:var(--sub);line-height:1.7;background:#11151c;border-left:3px solid var(--accent);padding:10px 13px;border-radius:0 8px 8px 0;margin-top:12px}
+  code{background:#0a0d12;padding:2px 6px;border-radius:5px;font-size:12px;color:#8fd0ff}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--card2);border:1px solid var(--line);padding:12px 22px;border-radius:10px;font-size:14px;opacity:0;transition:.3s;z-index:99;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+  .toast.ok{border-color:var(--ok)} .toast.err{border-color:var(--danger)}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .edit-row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+  .edit-row .f{flex:1;min-width:150px}
+</style>
+</head>
+<body>
+<div id="login">
+  <div class="login-card">
+    <h1>🔐 管理后台</h1>
+    <p>视频中心 · 请输入管理员密码</p>
+    <label>管理员密码</label>
+    <input type="password" id="pwd" placeholder="请输入密码" autocomplete="current-password">
+    <div class="err" id="loginErr"></div>
+    <button class="btn block" id="loginBtn">登 录</button>
+    <div style="margin-top:18px;text-align:center"><a href="index.html" style="font-size:12px">← 返回观看页</a></div>
+  </div>
+</div>
+<div id="app" class="wrap">
+  <div class="topbar">
+    <h1>🎬 视频管理</h1><div class="spacer"></div>
+    <span class="status"><span class="dot"></span>GitHub 已连接</span>
+    <a class="btn ghost sm" href="index.html" target="_blank">查看前台</a>
+    <button class="btn ghost sm" id="logoutBtn">退出</button>
+  </div>
+  <div class="card">
+    <h2 id="formTitle">➕ 添加视频</h2>
+    <div class="grid2">
+      <div><label>标题 *</label><input id="f_title" placeholder="例如：第1集 开场"></div>
+      <div><label>分类</label><input id="f_category" placeholder="例如：动画 / 课程 / 电影"></div>
+      <div><label>视频直链 (mp4 / m3u8) *</label><input id="f_url" placeholder="https://.../video.mp4"></div>
+      <div><label>类型</label><select id="f_type"><option value="auto">自动识别</option><option value="mp4">MP4</option><option value="m3u8">M3U8</option></select></div>
+      <div><label>封面图 URL（可选）</label><input id="f_poster" placeholder="https://.../cover.jpg"></div>
+      <div><label>简介（可选）</label><input id="f_desc" placeholder="一句话简介"></div>
+    </div>
+    <div class="edit-row" style="margin-top:16px">
+      <button class="btn" id="saveBtn">保存并发布</button>
+      <button class="btn ghost" id="cancelEdit" style="display:none">取消编辑</button>
+      <span class="status" id="editHint" style="margin-left:auto"></span>
+    </div>
+    <div class="hint">💡 保存后会自动写入仓库的 <code>videos.json</code> 并发布，前台刷新即可看到。<br>视频直链需支持跨域访问；m3u8 会自动用 hls.js 播放。Token 仅保存在你自己的浏览器中，不会上传到网站。</div>
+  </div>
+  <div class="card">
+    <h2>📺 当前视频 <span class="status" id="count"></span></h2>
+    <div class="list" id="list"></div>
+    <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn ghost sm" id="refreshBtn">🔄 从仓库重新加载</button>
+      <button class="btn danger sm" id="clearBtn">🗑 清空全部</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>⚙️ GitHub Token 设置</h2>
+    <label>个人访问 Token（需 repo 权限，仅存本地浏览器）</label>
+    <input type="password" id="token" placeholder="ghp_...">
+    <div style="margin-top:12px;display:flex;gap:8px">
+      <button class="btn sm" id="saveToken">保存 Token</button>
+      <button class="btn ghost sm" id="testToken">测试连接</button>
+    </div>
+    <div class="hint">Token 只用于调用 GitHub API 写入数据文件，保存在浏览器 localStorage，不会发送到任何第三方服务器。若更换设备，需要重新输入一次。</div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $ = s => document.querySelector(s);
+const OWNER = window.REPO_INFO.owner, REPO = window.REPO_INFO.repo, BRANCH = window.REPO_INFO.branch, FILE = window.REPO_INFO.dataFile;
+const API = 'https://api.github.com';
+const AUTH_KEY = 'vh_auth', TOKEN_KEY = 'vh_token';
+let token = localStorage.getItem(TOKEN_KEY) || '';
+let videos = [], editIndex = -1;
+
+async function sha256(str){ const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)); return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join(''); }
+async function verify(pwd){ return (await sha256(window.ADMIN_AUTH.salt + pwd)) === window.ADMIN_AUTH.hash; }
+$('#loginBtn').onclick = async () => {
+  const btn = $('#loginBtn'); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> 校验中'; $('#loginErr').textContent = '';
+  try{ if(await verify($('#pwd').value)){ sessionStorage.setItem(AUTH_KEY,'1'); showApp(); } else { $('#loginErr').textContent = '密码错误，请重试'; } }
+  catch(e){ $('#loginErr').textContent = '校验失败：' + e.message; }
+  finally{ btn.disabled = false; btn.textContent = '登 录'; }
+};
+$('#pwd').addEventListener('keydown', e => { if(e.key === 'Enter') $('#loginBtn').click(); });
+$('#logoutBtn').onclick = () => { sessionStorage.removeItem(AUTH_KEY); $('#app').style.display='none'; $('#login').style.display='flex'; $('#pwd').value=''; };
+function showApp(){ $('#login').style.display='none'; $('#app').style.display='block'; $('#token').value = token; loadFromRepo(); }
+if(sessionStorage.getItem(AUTH_KEY) === '1') showApp();
+
+function ghHeaders(){ return {'Authorization':'Bearer '+token,'Accept':'application/vnd.github+json','Content-Type':'application/json'}; }
+async function getFile(){
+  const r = await fetch(`${API}/repos/${OWNER}/${REPO}/contents/${FILE}?ref=${BRANCH}&t=${Date.now()}`,{headers:ghHeaders()});
+  if(!r.ok) throw new Error('读取失败 HTTP '+r.status);
+  const j = await r.json(); return {sha:j.sha, content:j.content};
+}
+function b64encode(str){ const bytes=new TextEncoder().encode(str); let bin=''; bytes.forEach(b=>bin+=String.fromCharCode(b)); return btoa(bin); }
+function b64decode(s){ const bin=atob(s.replace(/\n/g,'')); return new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))); }
+async function putFile(sha, content, msg){
+  const body={message:msg,content:b64encode(content),branch:BRANCH}; if(sha) body.sha=sha;
+  const r=await fetch(`${API}/repos/${OWNER}/${REPO}/contents/${FILE}`,{method:'PUT',headers:ghHeaders(),body:JSON.stringify(body)});
+  if(!r.ok){ const e=await r.json().catch(()=>({message:''})); throw new Error('写入失败 HTTP '+r.status+': '+(e.message||'')); }
+  return r.json();
+}
+async function loadFromRepo(){
+  try{
+    if(!token){ toast('请先填写 GitHub Token','err'); return; }
+    const f=await getFile(); videos=JSON.parse(b64decode(f.content)); if(!Array.isArray(videos)) videos=[];
+    renderList(); toast('已从仓库加载 '+videos.length+' 个视频','ok');
+  }catch(e){ toast('加载失败：'+e.message,'err'); }
+}
+function renderList(){
+  $('#count').textContent='('+videos.length+')';
+  if(!videos.length){ $('#list').innerHTML='<div class="status" style="padding:14px">列表为空，添加一个视频吧 ↑</div>'; return; }
+  $('#list').innerHTML=videos.map((v,i)=>`
+    <div class="item"><div class="info"><b>${esc(v.title||'未命名')}</b><small>${esc(v.category||'默认')} · ${esc(v.url||'')}</small></div>
+    <div class="acts"><button class="btn ghost sm" onclick="editVideo(${i})">编辑</button><button class="btn danger sm" onclick="delVideo(${i})">删除</button></div></div>`).join('');
+}
+function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+window.editVideo=function(i){ const v=videos[i]; editIndex=i;
+  $('#f_title').value=v.title||''; $('#f_category').value=v.category||''; $('#f_url').value=v.url||'';
+  $('#f_poster').value=v.poster||''; $('#f_desc').value=v.desc||''; $('#f_type').value=v.type||'auto';
+  $('#formTitle').textContent='✏️ 编辑视频'; $('#cancelEdit').style.display='inline-flex'; $('#editHint').textContent='正在编辑第 '+(i+1)+' 项'; window.scrollTo({top:0,behavior:'smooth'});
+};
+window.delVideo=function(i){ if(!confirm('确定删除「'+(videos[i].title||'未命名')+'」吗？')) return; videos.splice(i,1); commit('删除视频'); };
+$('#cancelEdit').onclick=resetForm;
+function resetForm(){ editIndex=-1; ['f_title','f_category','f_url','f_poster','f_desc'].forEach(id=>$('#'+id).value=''); $('#f_type').value='auto'; $('#formTitle').textContent='➕ 添加视频'; $('#cancelEdit').style.display='none'; $('#editHint').textContent=''; }
+$('#saveBtn').onclick=async()=>{
+  const title=$('#f_title').value.trim(), url=$('#f_url').value.trim();
+  if(!title||!url){ toast('标题和视频直链为必填项','err'); return; }
+  const item={title,url,category:$('#f_category').value.trim()||'默认',poster:$('#f_poster').value.trim(),desc:$('#f_desc').value.trim(),type:$('#f_type').value==='auto'?(/m3u8(\?|$)/i.test(url)?'m3u8':'mp4'):$('#f_type').value};
+  if(editIndex>=0){ videos[editIndex]=item; } else { videos.push(item); }
+  await commit(editIndex>=0?'编辑视频':'添加视频'); resetForm();
+};
+async function commit(msg){
+  const btn=$('#saveBtn'); btn.disabled=true;
+  try{
+    if(!token){ toast('请先在下方填写并保存 GitHub Token','err'); return; }
+    let sha; try{ sha=(await getFile()).sha; }catch(e){ sha=null; }
+    await putFile(sha,JSON.stringify(videos,null,2),msg+' ('+videos.length+' 项)');
+    renderList(); toast('✅ 已发布！前台刷新即可看到','ok');
+  }catch(e){ toast('保存失败：'+e.message,'err'); }
+  finally{ btn.disabled=false; }
+}
+$('#refreshBtn').onclick=loadFromRepo;
+$('#clearBtn').onclick=async()=>{ if(!videos.length) return; if(!confirm('确定要清空全部 '+videos.length+' 个视频吗？此操作不可撤销。')) return; videos=[]; await commit('清空视频列表'); resetForm(); };
+$('#saveToken').onclick=()=>{ token=$('#token').value.trim(); localStorage.setItem(TOKEN_KEY,token); toast(token?'Token 已保存到本地浏览器':'Token 已清除','ok'); };
+$('#testToken').onclick=async()=>{ const t=$('#token').value.trim(); if(!t){ toast('请先填写 Token','err'); return; }
+  const r=await fetch(`${API}/user`,{headers:{'Authorization':'Bearer '+t,'Accept':'application/vnd.github+json'}});
+  if(r.ok){ const u=await r.json(); toast('连接成功：'+u.login,'ok'); } else toast('连接失败 HTTP '+r.status,'err'); };
+let toastTimer;
+function toast(msg,type){ const el=$('#toast'); el.textContent=msg; el.className='toast show '+(type||''); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.className='toast',3000); }
+</script>
+</body>
+</html>
