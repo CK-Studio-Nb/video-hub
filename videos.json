@@ -9,6 +9,20 @@
     "type": "auto"
   },
   {
+    "title": "示例剧集：选集播放（3 集）",
+    "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+    "category": "选集示例",
+    "poster": "",
+    "desc": "一个条目挂多集，点开可切换上下集并记住观看进度",
+    "mode": "direct",
+    "type": "mp4",
+    "episodes": [
+      { "label": "第 1 集 · 开场", "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4", "mode": "direct", "type": "mp4" },
+      { "label": "第 2 集 · 发展", "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4", "mode": "direct", "type": "mp4" },
+      { "label": "第 3 集 · 网页合集", "url": "https://b2i.bw995.sbs/watch/?platform=aiye_lib&id=64395", "mode": "embed", "type": "auto" }
+    ]
+  },
+  {
     "title": "示例：Big Buck Bunny",
     "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
     "category": "直链示例",
